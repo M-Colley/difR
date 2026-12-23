@@ -1,6 +1,16 @@
 #' @importFrom VGAM vglm propodds
-#' @importFrom DescTools PseudoR2
 #' @importFrom stats coef vcov deviance
+
+# Compute McKelvey & Zavoina (1975) pseudo-R^2 directly from a fitted VGAM
+# proportional-odds model so LogistikPoly works without VGAM attached
+# (DescTools::PseudoR2 re-evaluates the model call in DescTools' namespace).
+mckelvey_zavoina_r2 <- function(model) {
+  y_hat <- VGAM::predictvglm(model, type = "link")
+  n <- VGAM::nobs(model)
+  sse <- sum((y_hat - mean(y_hat))^2)
+  sse / (n * (pi^2 / 3) + sse)
+}
+
 #' @export
 LogistikPoly <- function(data, member, member.type = "group", match = "score",
                          anchor = 1:ncol(data), type = "both", criterion = "LRT",
@@ -70,8 +80,8 @@ LogistikPoly <- function(data, member, member.type = "group", match = "score",
       stop("'criterion' must be either 'LRT' or 'Wald'")
     }
 
-    R2full[item] <- PseudoR2(m0, which = "McKelveyZavoina")
-    R2simple[item] <- PseudoR2(m1, which = "McKelveyZavoina")
+    R2full[item] <- mckelvey_zavoina_r2(m0)
+    R2simple[item] <- mckelvey_zavoina_r2(m1)
     deltaR[item] <- R2full[item] - R2simple[item]
 
     mFull[item, 1:length(stats::coef(m0))] <- stats::coef(m0)

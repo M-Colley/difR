@@ -11,9 +11,10 @@ Imports:
     ltm,
     lme4,
     deltaPlotR,
-    DescTools,
     VGAM,
     glmnet
+Suggests:
+    testthat (>= 3.0.0)
 Description: Methods to detect differential item functioning (DIF) in dichotomous
     and polytomous items, using both classical and modern approaches. These include
     Mantel-Haenszel procedures, logistic regression (including ordinal models), and
